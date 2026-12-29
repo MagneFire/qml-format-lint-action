@@ -29,7 +29,7 @@ def get_formatted_code(file_path):
 def is_formatted(file_path):
     """
     Handles the formatting check for a single file.
-    Returns True if formatted, False otherwise.
+    Returns True if formatted, False if not, None if qmlformat failed.
     """
     try:
         result = get_formatted_code(file_path)
@@ -38,9 +38,10 @@ def is_formatted(file_path):
             original_content = f.read()
 
         return result == original_content
-    except subprocess.CalledProcessError:
-        print(f"Error: Could not process {file_path}")
-        return False
+    except subprocess.CalledProcessError as error:
+        print(f"ERROR: qmlformat failed on {file_path} (exit code {error.returncode}):")
+        print(error.stderr)
+        return None
 
 def format_file(file_path, max_retries=5):
     """
@@ -89,12 +90,21 @@ def main():
             format_file(f)
 
     print(f"Checking {len(files)} files...")
-    unformatted = [f for f in files if not is_formatted(f)]
+    results = {f: is_formatted(f) for f in files}
+    failed = [f for f, formatted in results.items() if formatted is None]
+    unformatted = [f for f, formatted in results.items() if formatted is False]
+
+    if failed:
+        print(f"FAILED: {len(failed)} files could not be processed:")
+        for f in failed:
+            print(f"  - {f}")
 
     if unformatted:
         print(f"FAILED: {len(unformatted)} files need formatting:")
         for f in unformatted:
             print(f"  - {f}")
+
+    if failed or unformatted:
         sys.exit(1)
 
     print("SUCCESS: All files are formatted.")
