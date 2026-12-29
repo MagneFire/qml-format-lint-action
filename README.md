@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v2
       - name: Check QML files
-        uses: MagneFire/qml-format-lint-action@v1
+        uses: MagneFire/qml-format-lint-action@v3
 
 ```
 
