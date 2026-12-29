@@ -17,18 +17,14 @@ def get_formatted_code(file_path):
     """
     Use qmlformat to get the formatted code for a given file.
     """
-    try:
-        result = subprocess.run(
-            ["qmlformat-qt5", file_path],
-            capture_output=True,
-            text=True,
-            check=True
-        )
+    result = subprocess.run(
+        ["qmlformat-qt5", file_path],
+        capture_output=True,
+        text=True,
+        check=True
+    )
 
-        return result.stdout
-    except subprocess.CalledProcessError:
-        print(f"Error: Could not process {file_path}")
-        return False
+    return result.stdout
 
 def is_formatted(file_path):
     """
@@ -54,7 +50,11 @@ def format_file(file_path, max_retries=5):
         current_content = f.read()
 
     for i in range(max_retries):
-        new_content = get_formatted_code(file_path)
+        try:
+            new_content = get_formatted_code(file_path)
+        except subprocess.CalledProcessError:
+            return False
+
         if new_content == current_content:
             return True
 
