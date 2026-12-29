@@ -18,7 +18,7 @@ def get_formatted_code(file_path):
     Use qmlformat to get the formatted code for a given file.
     """
     result = subprocess.run(
-        ["qmlformat-qt5", file_path],
+        ["/usr/lib/qt6/bin/qmlformat", file_path],
         capture_output=True,
         text=True,
         check=True

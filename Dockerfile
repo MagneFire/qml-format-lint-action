@@ -1,6 +1,8 @@
-FROM python:3.14-alpine
+FROM python:3.14-slim-trixie
 
-RUN apk add qt5-qtdeclarative-dev
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends qt6-declarative-dev-tools \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY run-qmlformat.py /run-qmlformat.py
 
